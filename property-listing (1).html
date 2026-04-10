@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物件一覧 | 稼働産.com</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:#f7f6ff;color:#1a1a2e;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+.header{background:#fff;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#7B68EE,#FFD166,#06D6A0,#EF476F) 1;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.header-logo{display:flex;align-items:center;gap:10px;}
+.logo-geo{width:32px;height:32px;flex-shrink:0;}
+.header-title{font-size:17px;font-weight:700;letter-spacing:-0.3px;}
+.header-title em{color:#7B68EE;font-style:normal;}
+.header-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;}
+.badge-end{background:#eeeeff;color:#5548c8;border:1px solid #c5beff;}
+.badge-admin{background:#fff3e0;color:#c45c00;border:1px solid #ffc88a;}
+
+.container{max-width:920px;margin:0 auto;padding:1.5rem;}
+
+.hero{background:#fff;border-radius:16px;border:1px solid rgba(123,104,238,0.15);padding:1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;}
+.hero-accent{width:6px;min-height:56px;border-radius:3px;background:linear-gradient(180deg,#7B68EE,#FFD166,#06D6A0);flex-shrink:0;}
+.hero-text h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+.hero-text p{font-size:13px;color:#666;line-height:1.6;}
+
+.admin-tip{background:linear-gradient(135deg,#f3f0ff,#fff8f0);border:1px solid #e0d8ff;border-radius:12px;padding:0.875rem 1rem;font-size:12px;color:#5548c8;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:8px;line-height:1.6;}
+
+.upload-area{border:2px dashed rgba(123,104,238,0.3);border-radius:14px;padding:2rem;text-align:center;background:#fff;cursor:pointer;margin-bottom:1.5rem;transition:border-color 0.2s,background 0.2s;}
+.upload-area:hover{border-color:#7B68EE;background:#faf9ff;}
+.upload-icon-wrap{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ede9ff,#fff3e0);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px;}
+.upload-label{font-size:15px;font-weight:600;color:#1a1a2e;}
+.upload-sub{font-size:12px;color:#999;margin-top:4px;}
+
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.section-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.section-dot{width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,#7B68EE,#EF476F);transform:rotate(45deg);flex-shrink:0;}
+.count-pill{font-size:12px;background:#fff;border:1px solid rgba(123,104,238,0.2);border-radius:20px;padding:3px 12px;color:#7B68EE;font-weight:600;}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px;}
+
+.prop-card{background:#fff;border:1px solid rgba(0,0,0,0.07);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;gap:11px;padding:0 0 1.125rem;transition:border-color 0.2s,transform 0.15s;}
+.prop-card:hover{border-color:rgba(123,104,238,0.3);transform:translateY(-2px);}
+.prop-card.hidden-card{opacity:0.4;}
+
+.card-accent-bar{height:5px;}
+.bar-active{background:linear-gradient(90deg,#7B68EE,#06D6A0);}
+.bar-nego{background:linear-gradient(90deg,#FFD166,#EF476F);}
+.bar-sold{background:#ddd;}
+
+.card-inner{padding:0 1.125rem;display:flex;flex-direction:column;gap:10px;}
+
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px;}
+.card-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.tag-active{background:#e8f5ff;color:#1565c0;}
+.tag-nego{background:#fff8e1;color:#e65100;}
+.tag-sold{background:#f0f0f0;color:#666;}
+
+.toggle-btn{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid rgba(0,0,0,0.15);background:transparent;cursor:pointer;color:#666;font-family:inherit;}
+.toggle-btn:hover{background:#f5f5f5;}
+.toggle-btn.pub{border-color:#06D6A0;color:#0a7a5a;}
+.toggle-btn.priv{border-color:#EF476F;color:#c0254a;}
+
+.card-price{font-size:24px;font-weight:700;color:#1a1a2e;line-height:1.1;}
+.card-price span{font-size:13px;font-weight:400;color:#999;}
+.card-address{font-size:12px;color:#888;display:flex;align-items:center;gap:3px;margin-top:2px;}
+
+.divider{border:none;border-top:1px dashed rgba(0,0,0,0.07);margin:0;}
+
+.card-meta{display:flex;gap:7px;flex-wrap:wrap;}
+.meta-chip{font-size:11px;background:#f7f6ff;border:1px solid rgba(123,104,238,0.12);border-radius:6px;padding:3px 8px;color:#444;}
+.meta-chip strong{color:#1a1a2e;font-weight:600;}
+
+.card-yield{font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7B68EE,#5548c8);border-radius:8px;padding:5px 12px;display:inline-block;width:fit-content;}
+
+.memo-wrap{background:#fffdf5;border:1px solid rgba(255,209,102,0.4);border-radius:8px;padding:8px 10px;}
+.memo-label{font-size:10px;color:#c4960a;font-weight:700;margin-bottom:4px;letter-spacing:0.5px;}
+.memo-input{width:100%;font-size:12px;border:1px solid rgba(0,0,0,0.12);border-radius:6px;padding:6px 8px;background:#fff;resize:none;font-family:inherit;color:#1a1a2e;}
+.memo-input:focus{outline:none;border-color:#7B68EE;}
+.memo-save-btn{margin-top:5px;font-size:11px;padding:3px 12px;border-radius:6px;border:1px solid rgba(123,104,238,0.3);background:transparent;cursor:pointer;color:#7B68EE;font-family:inherit;}
+.memo-save-btn:hover{background:#f3f0ff;}
+
+.card-footer{display:flex;justify-content:space-between;align-items:center;}
+.line-btn{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:9px 16px;border-radius:10px;background:#06C755;color:#fff;border:none;cursor:pointer;font-family:inherit;}
+.line-btn:hover{background:#05b34d;}
+.line-icon{width:18px;height:18px;fill:#fff;flex-shrink:0;}
+
+.delete-btn{font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid rgba(239,71,111,0.3);background:transparent;color:#EF476F;cursor:pointer;font-family:inherit;}
+.delete-btn:hover{background:#fff5f7;}
+
+.loading-bar{display:none;background:#fff;border-radius:10px;padding:0.875rem 1rem;font-size:13px;color:#666;margin-bottom:1rem;align-items:center;gap:10px;border:1px solid rgba(123,104,238,0.15);}
+.spinner{width:18px;height:18px;border:2px solid rgba(123,104,238,0.2);border-top-color:#7B68EE;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.empty-state{grid-column:1/-1;text-align:center;padding:3rem 1rem;color:#bbb;font-size:14px;}
+.empty-icon{font-size:40px;margin-bottom:12px;display:block;opacity:0.5;}
+
+.password-screen{max-width:360px;margin:4rem auto;background:#fff;border-radius:16px;border:1px solid rgba(123,104,238,0.15);padding:2.5rem;text-align:center;}
+.pw-gem{width:48px;height:48px;margin:0 auto 16px;background:linear-gradient(135deg,#7B68EE,#FFD166);border-radius:12px;transform:rotate(45deg);}
+.password-screen h2{font-size:20px;font-weight:700;margin-bottom:6px;}
+.password-screen p{font-size:13px;color:#888;margin-bottom:1.5rem;}
+.pw-input{width:100%;font-size:14px;padding:11px 14px;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;margin-bottom:12px;font-family:inherit;color:#1a1a2e;}
+.pw-input:focus{outline:none;border-color:#7B68EE;}
+.pw-btn{width:100%;padding:12px;background:linear-gradient(135deg,#7B68EE,#5548c8);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.pw-btn:hover{opacity:0.9;}
+.pw-error{font-size:12px;color:#EF476F;margin-top:8px;}
+
+#file-input{display:none;}
+@media(max-width:500px){.container{padding:1rem;}.card-grid{grid-template-columns:1fr;}.hero{flex-direction:column;gap:10px;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ADMIN_PW = 'mariage2024';
+const LINE_URL = 'https://lin.ee/XXXXXXX';
+const SK = 'mariage_props_v3';
+
+const isAdmin = new URLSearchParams(location.search).get('mode') === 'admin';
+let unlocked = false;
+let props = [];
+
+function load(){ try{ const r=localStorage.getItem(SK); if(r) props=JSON.parse(r); }catch(e){ props=[]; } }
+function save(){ localStorage.setItem(SK, JSON.stringify(props)); }
+
+function render(){
+  const app = document.getElementById('app');
+  if(isAdmin && !unlocked){ app.innerHTML = pwScreen(); bindPw(); return; }
+  app.innerHTML = isAdmin ? adminScreen() : endScreen();
+  if(isAdmin) setupAdmin();
+}
+
+function geoSvg(){
+  return `<svg class="logo-geo" viewBox="0 0 80 72" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="40,4 62,17 62,43 40,56 18,43 18,17" fill="none"/>
+    <polygon points="40,4 62,17 40,30" fill="#7B68EE"/>
+    <polygon points="62,17 62,43 40,30" fill="#FFD166"/>
+    <polygon points="40,30 62,43 40,56" fill="#06D6A0"/>
+    <polygon points="40,56 18,43 40,30" fill="#EF476F"/>
+    <polygon points="18,43 18,17 40,30" fill="#FFD166"/>
+    <polygon points="18,17 40,4 40,30" fill="#06D6A0"/>
+  </svg>`;
+}
+function pinSvg(){
+  return `<svg style="width:12px;height:12px;fill:#aaa;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`;
+}
+function lineSvg(){
+  return `<svg class="line-icon" viewBox="0 0 24 24"><path d="M19.365 9.89c.5 0 .866.398.866.888s-.366.888-.866.888h-2.244v1.447h2.244c.5 0 .866.397.866.887s-.366.888-.866.888H16.25a.875.875 0 0 1-.866-.888V8.124c0-.49.367-.888.866-.888h2.872c.5 0 .866.398.866.888s-.366.888-.866.888H17.12V9.89h2.245zm-5.77 3.11a.875.875 0 0 1-.612.845.836.836 0 0 1-.254.043.865.865 0 0 1-.706-.366l-2.9-3.963v3.44a.875.875 0 1 1-1.731 0V8.124a.875.875 0 0 1 .612-.845.836.836 0 0 1 .254-.043c.278 0 .538.133.706.366l2.9 3.963V8.124a.875.875 0 1 1 1.731 0V13zm-6.97 0a.875.875 0 1 1-1.731 0V8.124a.875.875 0 1 1 1.731 0V13zm-3.3-4.776H1.082a.875.875 0 0 0-.866.888V13c0 .49.366.888.866.888s.866-.398.866-.888v-1.447h1.378c.5 0 .866-.398.866-.888a.875.875 0 0 0-.866-.887H1.948V9.89h1.378c.5 0 .866-.398.866-.888a.875.875 0 0 0-.866-.888zM12 0C5.373 0 0 4.925 0 11c0 3.716 1.948 7.01 4.98 9.114.275.187.44.497.44.826v2.754a.706.706 0 0 0 1.162.543l3.07-2.604a.71.71 0 0 1 .452-.162H12c6.627 0 12-4.925 12-11S18.627 0 12 0z"/></svg>`;
+}
+
+function pwScreen(){
+  return `
+  <div class="header"><div class="header-logo">${geoSvg()}<span class="header-title">稼働産<em>.com</em></span></div></div>
+  <div class="container">
+    <div class="password-screen">
+      <div class="pw-gem"></div>
+      <h2>管理者ログイン</h2>
+      <p>パスワードを入力してください</p>
+      <input type="password" id="pw-input" class="pw-input" placeholder="パスワード">
+      <button id="pw-btn" class="pw-btn">ログイン</button>
+      <div id="pw-err" class="pw-error" style="display:none">パスワードが違います</div>
+    </div>
+  </div>`;
+}
+function bindPw(){
+  document.getElementById('pw-btn').onclick = checkPw;
+  document.getElementById('pw-input').onkeydown = e=>{ if(e.key==='Enter') checkPw(); };
+}
+function checkPw(){
+  if(document.getElementById('pw-input').value===ADMIN_PW){ unlocked=true; render(); }
+  else document.getElementById('pw-err').style.display='block';
+}
+
+function adminScreen(){
+  const pub = props.filter(p=>p.visible).length;
+  return `
+  <div class="header">
+    <div class="header-logo">${geoSvg()}<span class="header-title">稼働産<em>.com</em></span></div>
+    <span class="header-badge badge-admin">管理者</span>
+  </div>
+  <div class="container">
+    <div class="admin-tip">💡 PDFをアップロードすると物件情報を自動抽出します。<strong>「公開する」</strong>を押した物件だけエンド画面に表示されます。</div>
+    <div class="upload-area" onclick="document.getElementById('file-input').click()">
+      <div class="upload-icon-wrap">📄</div>
+      <div class="upload-label">物件資料PDFをアップロード</div>
+      <div class="upload-sub">クリックまたはドラッグ＆ドロップ（複数可）</div>
+    </div>
+    <input type="file" id="file-input" accept=".pdf" multiple>
+    <div class="loading-bar" id="lb"><div class="spinner"></div><span id="lt">読み込み中...</span></div>
+    <div class="section-header">
+      <span class="section-title"><span class="section-dot"></span>登録物件</span>
+      <span class="count-pill">全${props.length}件 ／ 公開${pub}件</span>
+    </div>
+    <div class="card-grid" id="grid">
+      ${props.length===0
+        ? `<div class="empty-state"><span class="empty-icon">🏠</span>まだ物件が登録されていません</div>`
+        : props.map((p,i)=>adminCard(p,i)).join('')}
+    </div>
+  </div>`;
+}
+
+function adminCard(p,i){
+  const bar = p.status==='掲載中'?'bar-active':p.status==='商談中'?'bar-nego':'bar-sold';
+  const tag = p.status==='掲載中'?'tag-active':p.status==='商談中'?'tag-nego':'tag-sold';
+  const tBtn = p.visible
+    ? `<button class="toggle-btn priv" onclick="toggleVis(${i})">非公開にする</button>`
+    : `<button class="toggle-btn pub" onclick="toggleVis(${i})">公開する</button>`;
+  return `
+  <div class="prop-card ${p.visible?'':'hidden-card'}" id="c${i}">
+    <div class="card-accent-bar ${bar}"></div>
+    <div class="card-inner">
+      <div class="card-top"><span class="card-tag ${tag}">${p.status||'掲載中'}</span>${tBtn}</div>
+      <div>
+        <div class="card-price">${p.price?Number(p.price).toLocaleString():'—'}<span> 万円</span></div>
+        <div class="card-address">${pinSvg()}${p.address||'所在地不明'}</div>
+      </div>
+      <hr class="divider">
+      <div class="card-meta">
+        ${p.age?`<div class="meta-chip"><strong>築</strong> ${p.age}年</div>`:''}
+        ${p.structure?`<div class="meta-chip"><strong>構造</strong> ${p.structure}</div>`:''}
+        ${p.land?`<div class="meta-chip"><strong>土地</strong> ${p.land}㎡</div>`:''}
+        ${p.building?`<div class="meta-chip"><strong>建物</strong> ${p.building}㎡</div>`:''}
+      </div>
+      ${p.yield_rate?`<div class="card-yield">表面利回り ${p.yield_rate}%</div>`:''}
+      <hr class="divider">
+      <div class="memo-wrap">
+        <div class="memo-label">管理メモ（エンド非表示）</div>
+        <textarea class="memo-input" id="m${i}" rows="2" placeholder="内部メモを入力...">${p.memo||''}</textarea>
+        <button class="memo-save-btn" onclick="saveMemo(${i})">保存</button>
+      </div>
+      <button class="delete-btn" onclick="delProp(${i})">削除</button>
+    </div>
+  </div>`;
+}
+
+function endScreen(){
+  const vis = props.filter(p=>p.visible);
+  return `
+  <div class="header">
+    <div class="header-logo">${geoSvg()}<span class="header-title">稼働産<em>.com</em></span></div>
+    <span class="header-badge badge-end">物件一覧</span>
+  </div>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-accent"></div>
+      <div class="hero-text">
+        <h2>おすすめ物件を掲載中</h2>
+        <p>気になる物件はLINEからお気軽にお問い合わせください。<br>担当者が丁寧にご案内します。</p>
+      </div>
+    </div>
+    <div class="section-header">
+      <span class="section-title"><span class="section-dot"></span>掲載中の物件</span>
+      <span class="count-pill">${vis.length}件</span>
+    </div>
+    <div class="card-grid" id="grid">
+      ${vis.length===0
+        ? `<div class="empty-state"><span class="empty-icon">🏠</span>現在掲載中の物件はありません</div>`
+        : vis.map(p=>endCard(p)).join('')}
+    </div>
+  </div>`;
+}
+
+function endCard(p){
+  const bar = p.status==='掲載中'?'bar-active':p.status==='商談中'?'bar-nego':'bar-sold';
+  const tag = p.status==='掲載中'?'tag-active':p.status==='商談中'?'tag-nego':'tag-sold';
+  const msg = encodeURIComponent(`【物件お問い合わせ】${p.address||'物件'}について詳しく教えてください`);
+  return `
+  <div class="prop-card">
+    <div class="card-accent-bar ${bar}"></div>
+    <div class="card-inner">
+      <div class="card-top"><span class="card-tag ${tag}">${p.status||'掲載中'}</span></div>
+      <div>
+        <div class="card-price">${p.price?Number(p.price).toLocaleString():'—'}<span> 万円</span></div>
+        <div class="card-address">${pinSvg()}${p.address||'所在地不明'}</div>
+      </div>
+      <hr class="divider">
+      <div class="card-meta">
+        ${p.age?`<div class="meta-chip"><strong>築</strong> ${p.age}年</div>`:''}
+        ${p.structure?`<div class="meta-chip"><strong>構造</strong> ${p.structure}</div>`:''}
+        ${p.land?`<div class="meta-chip"><strong>土地</strong> ${p.land}㎡</div>`:''}
+        ${p.building?`<div class="meta-chip"><strong>建物</strong> ${p.building}㎡</div>`:''}
+      </div>
+      ${p.yield_rate?`<div class="card-yield">表面利回り ${p.yield_rate}%</div>`:''}
+      <hr class="divider">
+      <div class="card-footer">
+        <div style="font-size:11px;color:#aaa;">この物件が気になったら</div>
+        <a class="line-btn" href="${LINE_URL}?text=${msg}" target="_blank">${lineSvg()}LINEで問い合わせ</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setupAdmin(){
+  const fi = document.getElementById('file-input');
+  if(!fi) return;
+  fi.onchange = handleFiles;
+  const ua = document.querySelector('.upload-area');
+  if(ua){
+    ua.ondragover = e=>{ e.preventDefault(); ua.style.borderColor='#7B68EE'; };
+    ua.ondragleave = ()=>{ ua.style.borderColor=''; };
+    ua.ondrop = e=>{ e.preventDefault(); ua.style.borderColor=''; fi.files=e.dataTransfer.files; handleFiles({target:fi}); };
+  }
+}
+function toggleVis(i){ props[i].visible=!props[i].visible; save(); render(); }
+function saveMemo(i){
+  props[i].memo=document.getElementById(`m${i}`).value; save();
+  const b=document.querySelector(`#c${i} .memo-save-btn`);
+  if(b){ b.textContent='保存済み ✓'; setTimeout(()=>b.textContent='保存',1500); }
+}
+function delProp(i){
+  if(!confirm('この物件を削除しますか？')) return;
+  props.splice(i,1); save(); render();
+}
+
+async function handleFiles(ev){
+  const files=Array.from(ev.target.files); if(!files.length) return;
+  const lb=document.getElementById('lb'), lt=document.getElementById('lt');
+  if(lb) lb.style.display='flex';
+  for(const f of files){
+    if(lt) lt.textContent=`「${f.name}」を解析中...`;
+    const b64=await toB64(f);
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',max_tokens:1000,
+          system:`不動産物件資料PDFから情報を抽出し、以下のJSON形式のみで返してください。余分なテキストやマークダウンは一切含めないこと。
+{"address":"所在地","price":"価格（万円の数字のみ）","age":"築年数（数字のみ）","structure":"構造","land":"土地面積（数字のみ）","building":"建物面積（数字のみ）","yield_rate":"表面利回り（数字のみ、不明ならnull）","status":"掲載中 or 商談中 or 成約済"}
+不明な項目はnullにすること。`,
+          messages:[{role:'user',content:[
+            {type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}},
+            {type:'text',text:'この物件資料から情報を抽出してください。'}
+          ]}]
+        })
+      });
+      const data=await res.json();
+      const text=data.content?.map(x=>x.text||'').join('')||'';
+      const p=JSON.parse(text.trim());
+      p.visible=false; p.memo=''; p.filename=f.name;
+      props.push(p); save();
+    }catch(e){ alert(`「${f.name}」の読み込みに失敗しました`); }
+  }
+  if(lb) lb.style.display='none';
+  render();
+}
+function toB64(f){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(f); });
+}
+
+load(); render();
+</script>
+</body>
+</html>
